@@ -128,6 +128,11 @@
     return { pct: pct, matched: matched, missing: missing, needed: need, lowSignal: need.length < 3 };
   }
 
+  const GENERIC = ["Research", "Algorithms", "Communication", "Problem Solving", "Agile", "Statistics", "Cloud", "Databases", "Open Source"];
+  function specific(list) { return list.filter(function (x) { return GENERIC.indexOf(x) < 0; }); }
+  function shortOrg(c, org) { return org || String(c || "").split(/\s*[,(]\s*/)[0].trim(); }
+  function roleOf(p) { const o = shortOrg(p.company, p.org); return p.title + (o && p.title.toLowerCase().indexOf(o.toLowerCase().replace(/^the /, "")) < 0 ? " at " + o : ""); }
+  function lowerFirst(t) { return /^[A-Z][a-z]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t; }
   function itemSkills(it) { return extractSkills(it.title + " " + it.bullets.join(" ")); }
   function rankItems(items, wanted) {
     return items.map(function (it, i) {
@@ -145,7 +150,7 @@
     const projects = rankItems(profile.projects, wanted).slice(0, opts.maxProjects || 4);
     const exp = rankItems(profile.experience, wanted).slice(0, 3);
     const lead = sc.matched.slice(0, 4).join(", ");
-    const summary = "Final-year computer science student applying for the " + posting.title + (posting.company ? " at " + posting.company : "") +
+    const summary = "Final-year computer science student applying for the " + roleOf(posting) +
       (lead ? ", with skills in " + lead + "." : ".");
     const contact = [profile.email, profile.phone, profile.github, profile.linkedin].filter(Boolean).map(escHtml).join(" &middot; ");
     function block(items) {
@@ -165,20 +170,24 @@
 
   function coverLetter(profile, posting, sc, opts) {
     opts = opts || {};
-    const org = posting.company || "your team";
+    const org = shortOrg(posting.company, posting.org);
     const projects = rankItems(profile.projects, sc.needed).slice(0, 2);
-    const skills = sc.matched.slice(0, 5);
+    const skills = specific(sc.matched).slice(0, 5);
+    const missing = specific(sc.missing).slice(0, 3);
+    const role = roleOf(posting);
     const p = [];
-    p.push("Dear " + (posting.company ? posting.company + " Recruitment Team" : "Hiring Team") + ",");
-    p.push("I am a final-year computer science student writing to apply for the " + posting.title + (posting.company ? " at " + posting.company : "") + ". " +
-      (skills.length ? "My strongest overlap with the role is " + listJoin(skills) + "." : "I would like to learn from your team and contribute where I can."));
+    p.push(org ? "Dear " + org.replace(/^the /, "") + " Recruitment Team," : "Dear Hiring Team,");
+    p.push("I am a final-year computer science student, and I am writing to apply for the " + role + ". " +
+      (skills.length ? "The part of my background that fits this role best is " + listJoin(skills) + "." : "I would like to learn from your team and contribute where I can."));
     if (projects.length) {
-      p.push((sc.matched.length ? "In my projects I have built things that match this work: " : "My projects show how I build and finish working software: ") + projects.map(function (pr) {
-        return pr.title + (pr.bullets[0] ? " (" + pr.bullets[0].replace(/[.]+$/, "") + ")" : "");
-      }).join("; and ") + ".");
+      const lines = projects.map(function (pr) {
+        return pr.title + (pr.bullets[0] ? ": " + lowerFirst(pr.bullets[0]).replace(/[.]+$/, "") : "");
+      });
+      p.push((skills.length ? "Two projects show this in practice. " : "Two projects show how I build and finish working software. ") +
+        lines.map(function (l, i) { return (i ? "Another is " : "One is ") + l + "."; }).join(" "));
     }
-    if (sc.missing.length) p.push("I have not yet worked deeply with " + listJoin(sc.missing.slice(0, 3)) + ", and I learn new tools quickly by building small working projects with them.");
-    p.push("I am available " + (opts.availability || "[add your dates]") + " and would be glad to share my CV and code on GitHub" + (profile.github ? " (" + profile.github + ")" : "") + ".");
+    if (missing.length) p.push("I have not yet worked deeply with " + listJoin(missing) + ". I learn new tools quickly by building small projects with them, and I would be glad to do that here.");
+    p.push("I am available " + (opts.availability || "[add your dates]") + (profile.github ? ", and my code is on GitHub (" + profile.github + ")" : "") + ". I would welcome the chance to talk about how I can help.");
     p.push("Thank you for your time and consideration.");
     p.push("Kind regards,\n" + (profile.name || "[Your name]"));
     return p.join("\n\n");
@@ -196,13 +205,13 @@
       ["Education", edu || TODO], ["Availability", opts.availability || TODO],
       ["Country of residence", opts.country || TODO], ["Visa / work permit", TODO],
       ["Top skills for this role", sc.matched.slice(0, 6).join(", ") || TODO],
-      ["Skills I am still learning", sc.missing.slice(0, 4).join(", ") || "none flagged"],
+      ["Skills I am still learning", specific(sc.missing).slice(0, 4).join(", ") || "none flagged"],
       ["Strongest relevant project", best ? best.title + (best.bullets[0] ? ": " + best.bullets[0] : "") : TODO],
-      ["Why this role (draft, edit it)", "I want to build practical experience in " + (sc.matched.slice(0, 2).join(" and ") || "software") + " on real problems. The " + posting.title + (posting.company ? " at " + posting.company : "") + " fits the projects I have already built, and I want to go further with a strong team."],
+      ["Why this role (draft, edit it)", "I want to build practical experience in " + (sc.matched.slice(0, 2).join(" and ") || "software") + " on real problems. The " + roleOf(posting) + " fits the projects I have already built, and I want to go further with a strong team."],
       ["How did you hear about us", TODO], ["Reference / referee", TODO]
     ].map(function (r) { return { label: r[0], value: r[1] }; });
   }
 
-  const api = { extractSkills: extractSkills, parseCV: parseCV, parsePostings: parsePostings, score: score, tailoredCV: tailoredCV, coverLetter: coverLetter, answerSheet: answerSheet, rankItems: rankItems };
+  const api = { extractSkills: extractSkills, parseCV: parseCV, parsePostings: parsePostings, score: score, tailoredCV: tailoredCV, coverLetter: coverLetter, answerSheet: answerSheet, rankItems: rankItems, shortOrg: shortOrg, specific: specific };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.KitEngine = api;
 })(typeof window !== "undefined" ? window : globalThis);

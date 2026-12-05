@@ -27,8 +27,30 @@ assert.ok(html2.indexOf("Appointment booking") < html2.indexOf("Image classifier
 // never invents skills the CV lacks in the summary
 assert.ok(!E.tailoredCV(cv, mob, s2).includes("Kotlin</b>"));
 assert.ok(E.coverLetter(cv, mob, s2).includes("not yet worked deeply with Android, Flutter and Kotlin"));
-assert.ok(E.coverLetter(cv, mob, s2).includes("show how I build"));
-assert.ok(E.coverLetter(cv, ml, s1).includes("match this work"));
+assert.ok(E.coverLetter(cv, mob, s2).includes("show how I build and finish"));
+assert.ok(E.coverLetter(cv, ml, s1).includes("show this in practice"));
+// polish: salutation, no double brackets, no generic words in the "not yet" sentence
+const cern = { title: "Summer Student Programme", company: "CERN, Geneva", description: "software python c++ data analysis research algorithms linux" };
+const sc3 = E.score(cv, cern), L = E.coverLetter(cv, cern, sc3, { availability: "21 June to 21 August 2027" });
+assert.ok(L.startsWith("Dear CERN Recruitment Team,"), L.slice(0, 40));
+assert.ok(!/\)\s*\(/.test(L), "double brackets");
+assert.ok(!/not yet worked deeply with[^.]*(Algorithms|Research)/.test(L));
+assert.ok(L.includes("21 June to 21 August 2027") && !L.includes("[add your dates]"));
+assert.ok(L.includes("One is Honeypot (Python, Linux, networking): logged fake SSH"));
+assert.ok(E.coverLetter(cv, cern, sc3).includes("[add your dates]"));
+// every starter entry is well formed
+global.window = global.window || {}; require("../data.js");
+window.STARTER.forEach(function (x) {
+  ["id", "group", "title", "company", "where", "url", "deadline", "status", "statusNote", "eligibility", "description"].forEach(function (k) { assert.ok(x[k], x.id + " missing " + k); });
+  assert.ok(/^https:\/\//.test(x.url), x.id + " url");
+  assert.ok(["open", "check", "closed", "graduate"].indexOf(x.status) >= 0, x.id + " status");
+  assert.ok(["egypt", "abroad"].indexOf(x.group) >= 0);
+});
+assert.equal(new Set(window.STARTER.map(function (x) { return x.id; })).size, window.STARTER.length);
+assert.ok(window.STARTER.filter(function (x) { return x.group === "egypt"; }).length >= 8);
+const eta = window.STARTER.find(x => x.id === "eg-eta"), Le = E.coverLetter(cv, eta, E.score(cv, eta));
+assert.ok(Le.startsWith("Dear Egyptian Talents Academy Recruitment Team,"), Le.slice(0, 60));
+assert.ok(!/at the Egyptian Talents Academy at/.test(Le) && !Le.includes("NTI with Huawei"));
 // posting parser
 const ps = E.parsePostings("Backend Intern @ Acme\nhttps://acme.test/job\nNode.js and SQL\n---\nData Intern - Beta\nPython pandas");
 assert.equal(ps.length, 2); assert.equal(ps[0].company, "Acme"); assert.equal(ps[0].url, "https://acme.test/job");

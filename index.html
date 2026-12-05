@@ -31,17 +31,21 @@
 
   <section class="card" id="step2">
     <h2><span class="n">2</span> Internships</h2>
-    <p class="muted">Starter programs, checked on their official pages on 5 Dec 2026. Check the deadline and rules on the page before you apply.</p>
+    <p class="muted">Programmes I checked on their official pages on 5 Dec 2026. Most Egyptian cycles are not open right now. Each card says so, and what to watch for. Always confirm the deadline and rules on the official page.</p>
+    <div class="tabs" id="groups">
+      <button class="tab on" data-g="egypt">Egypt</button>
+      <button class="tab" data-g="abroad">Abroad and remote</button>
+    </div>
     <div id="starter"></div>
     <h3>Add your own</h3>
     <p class="muted">One posting per block, blocks separated by a line with <code>---</code>. First line: <code>Title @ Company</code>. Then the link and the posting text. Pasting the real text gives much better matching.</p>
     <textarea id="custom" rows="7" placeholder="Backend Intern @ Acme&#10;https://acme.example/jobs/123&#10;We use Node.js, SQL and Docker...&#10;---&#10;Data Intern @ Beta&#10;Python, pandas, statistics"></textarea>
-    <div class="row"><button id="run" class="primary">Match and build</button></div>
+    <div class="row"><button id="run" class="primary">Match and build</button><span id="msg" class="warn" role="status"></span></div>
   </section>
 
   <section id="results" hidden>
     <h2><span class="n">3</span> Your matches</h2>
-    <div id="list"></div>
+    <p class="muted" id="resnote"></p><div id="list"></div>
   </section>
 
   <section id="detail" class="card" hidden>

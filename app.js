@@ -21,36 +21,47 @@
   $("sample").onclick = function () { $("cv").value = window.SAMPLE_CV; save("cv", window.SAMPLE_CV); cvInfo(); };
   $("clear").onclick = function () { $("cv").value = ""; save("cv", ""); cvInfo(); };
 
-  var st = $("starter");
-  window.STARTER.forEach(function (s) {
-    var d = document.createElement("label"); d.className = "opt";
-    d.innerHTML = '<input type="checkbox" value="' + s.id + '"' + (picked.indexOf(s.id) >= 0 ? " checked" : "") + '><span><b>' + esc(s.title) + " &middot; " + esc(s.company) + "</b>" +
-      '<span class="muted">Deadline: ' + esc(s.deadline) + "<br>" + esc(s.dates) + "<br>" + esc(s.eligibility) + '</span><br><a href="' + esc(s.url) + '" target="_blank" rel="noopener">Official page</a></span>';
-    st.appendChild(d);
-  });
+  var st = $("starter"), group = "egypt";
+  var BADGE = { open: ["Open now", "b-open"], check: ["Check the page", "b-check"], closed: ["Not open now", "b-closed"], graduate: ["Graduates only", "b-grad"] };
+  function renderStarter() {
+    st.innerHTML = "";
+    window.STARTER.filter(function (s) { return s.group === group; }).forEach(function (s) {
+      var b = BADGE[s.status] || BADGE.check, d = document.createElement("label"); d.className = "opt";
+      d.innerHTML = '<input type="checkbox" value="' + s.id + '"' + (picked.indexOf(s.id) >= 0 ? " checked" : "") + '><span><b>' + esc(s.title) + " &middot; " + esc(s.company) + ' <span class="badge ' + b[1] + '">' + b[0] + "</span></b>" +
+        '<span class="muted">' + esc(s.statusNote) + "<br><b>Where:</b> " + esc(s.where) + "<br><b>Deadline:</b> " + esc(s.deadline) + "<br><b>When:</b> " + esc(s.dates) + "<br><b>Who:</b> " + esc(s.eligibility) + '</span><br><a href="' + esc(s.url) + '" target="_blank" rel="noopener">Official page</a></span>';
+      st.appendChild(d);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("#groups .tab"), function (t) { t.classList.toggle("on", t.getAttribute("data-g") === group); });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("#groups .tab"), function (t) { t.onclick = function () { group = t.getAttribute("data-g"); renderStarter(); }; });
+  renderStarter();
   st.addEventListener("change", function () {
-    picked = Array.prototype.map.call(st.querySelectorAll("input:checked"), function (i) { return i.value; });
+    var visible = Array.prototype.map.call(st.querySelectorAll("input"), function (i) { return i.value; });
+    picked = picked.filter(function (id) { return visible.indexOf(id) < 0; }).concat(Array.prototype.map.call(st.querySelectorAll("input:checked"), function (i) { return i.value; }));
     save("picked", JSON.stringify(picked));
   });
 
+  function say(t) { $("msg").textContent = t; }
   function statusKey(id) { return "status_" + id; }
   $("run").onclick = function () {
     var t = $("cv").value;
-    if (t.trim().length < 40) { alert("Paste your CV first (or load the sample)."); return; }
+    if (t.trim().length < 40) { say("Paste your CV first, or load the sample."); return; }
+    say("");
     state.profile = E.parseCV(t);
     var posts = window.STARTER.filter(function (s) { return picked.indexOf(s.id) >= 0; }).concat(E.parsePostings($("custom").value));
-    if (!posts.length) { alert("Pick or paste at least one internship."); return; }
+    if (!posts.length) { say("Pick or paste at least one internship."); return; }
     state.rows = posts.map(function (p) { return { p: p, sc: E.score(state.profile, p) }; }).sort(function (a, b) { return b.sc.pct - a.sc.pct; });
     render(); $("results").hidden = false; $("detail").hidden = true; $("results").scrollIntoView({ behavior: "smooth" });
   };
 
   function render() {
     var out = $("list"); out.innerHTML = "";
+    $("resnote").textContent = "Sorted by how well the posting matches your CV. A high match does not mean the cycle is open: check the status on each card.";
     state.rows.forEach(function (r, i) {
       var s = r.sc, p = r.p, el = document.createElement("div"); el.className = "item";
       var cur = load(statusKey(p.id), "To review");
       el.innerHTML = '<div class="head"><div><b>' + esc(p.title) + "</b>" + (p.company ? " &middot; " + esc(p.company) : "") + '<br><span class="muted">' +
-        (p.deadline ? "Deadline: " + esc(p.deadline) : "") + '</span></div><div class="pct">' + s.pct + '%</div></div><div class="bar"><i style="width:' + s.pct + '%"></i></div>' +
+        (p.where ? esc(p.where) + "<br>" : "") + (p.deadline ? "Deadline: " + esc(p.deadline) : "") + '</span>' + (p.statusNote ? '<div class="warn">' + esc(p.statusNote) + "</div>" : "") + '</div><div class="pct">' + s.pct + '%</div></div><div class="bar"><i style="width:' + s.pct + '%"></i></div>' +
         s.matched.map(function (m) { return '<span class="chip ok">' + esc(m) + "</span>"; }).join("") +
         s.missing.map(function (m) { return '<span class="chip no">' + esc(m) + "</span>"; }).join("") +
         (s.lowSignal ? '<div class="warn">Few skills found in this posting, so this score is rough. Paste the full posting text for a better match.</div>' : "") +
