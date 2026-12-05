@@ -27,7 +27,7 @@
     st.innerHTML = "";
     window.STARTER.filter(function (s) { return s.group === group; }).forEach(function (s) {
       var b = BADGE[s.status] || BADGE.check, d = document.createElement("label"); d.className = "opt";
-      d.innerHTML = '<input type="checkbox" value="' + s.id + '"' + (picked.indexOf(s.id) >= 0 ? " checked" : "") + '><span><b>' + esc(s.title) + " &middot; " + esc(s.company) + ' <span class="badge ' + b[1] + '">' + b[0] + "</span></b>" +
+      d.innerHTML = '<input type="checkbox" value="' + s.id + '"' + (picked.indexOf(s.id) >= 0 ? " checked" : "") + '><span><b>' + esc(E.heading(s).title) + (E.heading(s).sub ? " &middot; " + esc(E.heading(s).sub) : "") + ' <span class="badge ' + b[1] + '">' + b[0] + "</span></b>" +
         '<span class="muted">' + esc(s.statusNote) + "<br><b>Where:</b> " + esc(s.where) + "<br><b>Deadline:</b> " + esc(s.deadline) + "<br><b>When:</b> " + esc(s.dates) + "<br><b>Who:</b> " + esc(s.eligibility) + '</span><br><a href="' + esc(s.url) + '" target="_blank" rel="noopener">Official page</a></span>';
       st.appendChild(d);
     });
@@ -60,7 +60,7 @@
     state.rows.forEach(function (r, i) {
       var s = r.sc, p = r.p, el = document.createElement("div"); el.className = "item";
       var cur = load(statusKey(p.id), "To review");
-      el.innerHTML = '<div class="head"><div><b>' + esc(p.title) + "</b>" + (p.company ? " &middot; " + esc(p.company) : "") + '<br><span class="muted">' +
+      el.innerHTML = '<div class="head"><div><b>' + esc(E.heading(p).title) + "</b>" + (E.heading(p).sub ? " &middot; " + esc(E.heading(p).sub) : "") + '<br><span class="muted">' +
         (p.where ? esc(p.where) + "<br>" : "") + (p.deadline ? "Deadline: " + esc(p.deadline) : "") + '</span>' + (p.statusNote ? '<div class="warn">' + esc(p.statusNote) + "</div>" : "") + '</div><div class="pct">' + s.pct + '%</div></div><div class="bar"><i style="width:' + s.pct + '%"></i></div>' +
         s.matched.map(function (m) { return '<span class="chip ok">' + esc(m) + "</span>"; }).join("") +
         s.missing.map(function (m) { return '<span class="chip no">' + esc(m) + "</span>"; }).join("") +
@@ -76,7 +76,7 @@
   function opts() { return { availability: $("avail").value.trim(), country: $("country").value.trim() }; }
   function openKit(i) {
     var r = state.rows[i]; state.open = r;
-    $("dtitle").textContent = r.p.title + (r.p.company ? " \u00b7 " + r.p.company : "");
+    var hd = E.heading(r.p); $("dtitle").textContent = hd.title + (hd.sub ? " \u00b7 " + hd.sub : "");
     $("dmeta").innerHTML = "Match " + r.sc.pct + "%. " + (r.p.url ? '<a style="color:#e5384f" target="_blank" rel="noopener" href="' + esc(r.p.url) + '">Posting</a>' : "");
     $("cvout").innerHTML = E.tailoredCV(state.profile, r.p, r.sc);
     $("letterout").value = E.coverLetter(state.profile, r.p, r.sc, opts());
@@ -102,5 +102,5 @@
   $("print").onclick = function () { window.print(); };
   $("copyletter").onclick = function (e) { copy($("letterout").value, e.target); };
   var h = location.hash;
-  if (h.indexOf("#demo") === 0) { $("sample").click(); $("run").click(); if (h !== "#demo") { openKit(1); tab(h.slice(6)); } }
+  if (h.indexOf("#demo") === 0) { $("sample").click(); $("run").click(); if (h !== "#demo") { var parts = h.split("-"); openKit(+parts[2] || 1); tab(parts[1]); } }
 })();

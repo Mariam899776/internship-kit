@@ -51,6 +51,19 @@ assert.ok(window.STARTER.filter(function (x) { return x.group === "egypt"; }).le
 const eta = window.STARTER.find(x => x.id === "eg-eta"), Le = E.coverLetter(cv, eta, E.score(cv, eta));
 assert.ok(Le.startsWith("Dear Egyptian Talents Academy Recruitment Team,"), Le.slice(0, 60));
 assert.ok(!/at the Egyptian Talents Academy at/.test(Le) && !Le.includes("NTI with Huawei"));
+// headings: one org name, no duplicated variants
+const hd = E.heading(eta); assert.equal(hd.sub, ""); assert.equal(hd.title, "Egyptian Talents Academy (Huawei and NTI)");
+assert.equal(E.heading(window.STARTER.find(x => x.id === "cern-ssp")).sub, "CERN, Geneva");
+// no raw or double-escaped entities in any generated text, for every starter entry
+const ENT = /&[a-zA-Z#0-9]+;/;
+window.STARTER.forEach(function (x) {
+  const s = E.score(cv, x), h = E.heading(x);
+  assert.ok(!ENT.test(h.title + h.sub), x.id + " heading");
+  assert.ok(!ENT.test(E.coverLetter(cv, x, s, { availability: "June & July" })), x.id + " letter");
+  E.answerSheet(cv, x, s).forEach(function (r) { assert.ok(!ENT.test(r.label + r.value), x.id + " sheet " + r.label); });
+  assert.ok(!/&amp;(amp|lt|gt|quot|middot);/.test(E.tailoredCV(cv, x, s)), x.id + " cv double escape");
+  assert.ok(!/(.{12,}) \1/i.test(h.title + " " + h.sub), x.id + " duplicated heading");
+});
 // posting parser
 const ps = E.parsePostings("Backend Intern @ Acme\nhttps://acme.test/job\nNode.js and SQL\n---\nData Intern - Beta\nPython pandas");
 assert.equal(ps.length, 2); assert.equal(ps[0].company, "Acme"); assert.equal(ps[0].url, "https://acme.test/job");

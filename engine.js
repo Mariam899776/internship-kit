@@ -132,6 +132,11 @@
   function specific(list) { return list.filter(function (x) { return GENERIC.indexOf(x) < 0; }); }
   function shortOrg(c, org) { return org || String(c || "").split(/\s*[,(]\s*/)[0].trim(); }
   function roleOf(p) { const o = shortOrg(p.company, p.org); return p.title + (o && p.title.toLowerCase().indexOf(o.toLowerCase().replace(/^the /, "")) < 0 ? " at " + o : ""); }
+  function heading(p) {
+    const o = shortOrg(p.company, p.org).toLowerCase().replace(/^the /, "");
+    const dup = !p.company || (o && p.title.toLowerCase().indexOf(o) >= 0);
+    return { title: p.title, sub: dup ? "" : p.company };
+  }
   function lowerFirst(t) { return /^[A-Z][a-z]/.test(t) ? t.charAt(0).toLowerCase() + t.slice(1) : t; }
   function itemSkills(it) { return extractSkills(it.title + " " + it.bullets.join(" ")); }
   function rankItems(items, wanted) {
@@ -212,6 +217,6 @@
     ].map(function (r) { return { label: r[0], value: r[1] }; });
   }
 
-  const api = { extractSkills: extractSkills, parseCV: parseCV, parsePostings: parsePostings, score: score, tailoredCV: tailoredCV, coverLetter: coverLetter, answerSheet: answerSheet, rankItems: rankItems, shortOrg: shortOrg, specific: specific };
+  const api = { extractSkills: extractSkills, parseCV: parseCV, parsePostings: parsePostings, score: score, tailoredCV: tailoredCV, coverLetter: coverLetter, answerSheet: answerSheet, rankItems: rankItems, shortOrg: shortOrg, heading: heading, specific: specific };
   if (typeof module !== "undefined" && module.exports) module.exports = api; else root.KitEngine = api;
 })(typeof window !== "undefined" ? window : globalThis);
