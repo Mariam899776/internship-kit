@@ -1,0 +1,40 @@
+const assert = require("assert");
+const E = require("../engine.js");
+global.window = {}; require("../data.js");
+const cv = E.parseCV(window.SAMPLE_CV);
+assert.equal(cv.name, "Sample Student");
+assert.equal(cv.email, "sample.student@example.com");
+assert.ok(cv.github.includes("github.com/sample-student"));
+assert.equal(cv.projects.length, 4);
+assert.equal(cv.experience.length, 2);
+assert.ok(cv.skills.includes("Python") && cv.skills.includes("React") && cv.skills.includes("CNN"));
+// "C" must not match inside other words or C++
+assert.ok(!E.extractSkills("I like Cats and C++ is fun").includes("C"));
+assert.ok(E.extractSkills("C++ and C programming").includes("C"));
+assert.ok(E.extractSkills("Go is a language; golang rocks").includes("Go"));
+assert.ok(!E.extractSkills("let's go home").includes("Go"));
+// scoring: ML posting scores higher for an ML-heavy CV than a mobile posting
+const ml = { title: "ML Intern", description: "python tensorflow deep learning cnn data analysis" };
+const mob = { title: "Mobile Intern", description: "android kotlin flutter swift" };
+const s1 = E.score(cv, ml), s2 = E.score(cv, mob);
+assert.ok(s1.pct > s2.pct, "ml " + s1.pct + " vs mobile " + s2.pct);
+assert.ok(s1.matched.includes("TensorFlow") && s2.missing.includes("Kotlin"));
+// tailoring: project order follows the posting
+const html = E.tailoredCV(cv, ml, s1);
+assert.ok(html.indexOf("Image classifier") < html.indexOf("Appointment booking"));
+const html2 = E.tailoredCV(cv, { title: "Web Intern", description: "react node.js sql javascript" }, E.score(cv, { title: "Web Intern", description: "react node.js sql javascript" }));
+assert.ok(html2.indexOf("Appointment booking") < html2.indexOf("Image classifier"));
+// never invents skills the CV lacks in the summary
+assert.ok(!E.tailoredCV(cv, mob, s2).includes("Kotlin</b>"));
+assert.ok(E.coverLetter(cv, mob, s2).includes("not yet worked deeply with Android, Flutter and Kotlin"));
+assert.ok(E.coverLetter(cv, mob, s2).includes("show how I build"));
+assert.ok(E.coverLetter(cv, ml, s1).includes("match this work"));
+// posting parser
+const ps = E.parsePostings("Backend Intern @ Acme\nhttps://acme.test/job\nNode.js and SQL\n---\nData Intern - Beta\nPython pandas");
+assert.equal(ps.length, 2); assert.equal(ps[0].company, "Acme"); assert.equal(ps[0].url, "https://acme.test/job");
+// answer sheet marks unknowns
+assert.ok(E.answerSheet(cv, ml, s1).find(r => r.label === "Visa / work permit").value === "[fill in]");
+// html escaping
+const evil = E.parseCV("<script>x</script>\nme@x.com\nProjects\n- <img src=x onerror=1>");
+assert.ok(!E.tailoredCV(evil, ml, E.score(evil, ml)).includes("<script>"));
+console.log("all engine tests passed");

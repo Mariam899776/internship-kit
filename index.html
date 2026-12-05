@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Internship Kit</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <h1>Internship Kit</h1>
+    <p class="sub">Paste your CV. Pick internships. Get a tailored one-page CV, a cover letter and a copy-ready answer sheet for each. It never submits anything: you review and send.</p>
+    <p class="priv">Everything runs in your browser. Your CV is saved only on this device.</p>
+  </div>
+</header>
+<main class="wrap">
+  <section class="card" id="step1">
+    <h2><span class="n">1</span> Your CV</h2>
+    <textarea id="cv" rows="12" placeholder="Paste your CV as plain text. Use headings like Education, Experience, Projects, Skills, Certificates."></textarea>
+    <div class="row">
+      <button id="sample" class="ghost">Load sample CV</button>
+      <button id="clear" class="ghost">Clear</button>
+      <span id="cvinfo" class="muted"></span>
+    </div>
+    <div class="grid2">
+      <label>Availability<input id="avail" placeholder="e.g. 21 June to 21 August 2027"></label>
+      <label>Country of residence<input id="country" placeholder="e.g. Egypt"></label>
+    </div>
+  </section>
+
+  <section class="card" id="step2">
+    <h2><span class="n">2</span> Internships</h2>
+    <p class="muted">Starter programs, checked on their official pages on 5 Dec 2026. Check the deadline and rules on the page before you apply.</p>
+    <div id="starter"></div>
+    <h3>Add your own</h3>
+    <p class="muted">One posting per block, blocks separated by a line with <code>---</code>. First line: <code>Title @ Company</code>. Then the link and the posting text. Pasting the real text gives much better matching.</p>
+    <textarea id="custom" rows="7" placeholder="Backend Intern @ Acme&#10;https://acme.example/jobs/123&#10;We use Node.js, SQL and Docker...&#10;---&#10;Data Intern @ Beta&#10;Python, pandas, statistics"></textarea>
+    <div class="row"><button id="run" class="primary">Match and build</button></div>
+  </section>
+
+  <section id="results" hidden>
+    <h2><span class="n">3</span> Your matches</h2>
+    <div id="list"></div>
+  </section>
+
+  <section id="detail" class="card" hidden>
+    <div class="row between">
+      <h2 id="dtitle"></h2>
+      <button id="close" class="ghost">Back to matches</button>
+    </div>
+    <div id="dmeta" class="muted"></div>
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-t="cv">Tailored CV</button>
+      <button class="tab" data-t="letter">Cover letter</button>
+      <button class="tab" data-t="sheet">Answer sheet</button>
+    </div>
+    <div id="pane-cv" class="pane"><div class="row"><button id="print" class="primary">Print or save as PDF</button><span class="muted">One page. Check it before you use it.</span></div><div id="cvout"></div></div>
+    <div id="pane-letter" class="pane" hidden><textarea id="letterout" rows="16"></textarea><div class="row"><button id="copyletter" class="primary">Copy letter</button></div></div>
+    <div id="pane-sheet" class="pane" hidden><p class="muted">Paste these into the application form yourself. Yellow rows need your input.</p><div id="sheetout"></div></div>
+  </section>
+</main>
+<footer class="wrap muted">Your honest CV only: this tool reorders and phrases what you wrote. It never adds skills you did not list. Review everything before you send.</footer>
+<script src="data.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
