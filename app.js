@@ -76,7 +76,7 @@
   function opts() { return { availability: $("avail").value.trim(), country: $("country").value.trim() }; }
   function openKit(i) {
     var r = state.rows[i]; state.open = r;
-    $("dtitle").textContent = r.p.title + (r.p.company ? " at " + r.p.company : "");
+    $("dtitle").textContent = r.p.title + (r.p.company ? " &middot; " + r.p.company : "");
     $("dmeta").innerHTML = "Match " + r.sc.pct + "%. " + (r.p.url ? '<a style="color:#e5384f" target="_blank" rel="noopener" href="' + esc(r.p.url) + '">Posting</a>' : "");
     $("cvout").innerHTML = E.tailoredCV(state.profile, r.p, r.sc);
     $("letterout").value = E.coverLetter(state.profile, r.p, r.sc, opts());
