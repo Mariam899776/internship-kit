@@ -1,5 +1,7 @@
 /* Internship Kit engine: pure functions, no network, runs in browser and Node. */
 (function (root) {
+  // Every skill the matcher knows, with the spellings people actually write in a CV.
+  // A skill is only counted when one of its spellings appears, so nothing is invented.
   const SKILLS = {
     "Python": ["python"], "Java": ["java"], "JavaScript": ["javascript", "js", "ecmascript"],
     "TypeScript": ["typescript"], "React": ["react", "react.js", "reactjs"], "Node.js": ["node.js", "nodejs", "node"],
@@ -22,6 +24,8 @@
     "Cloud": ["cloud"], "Data Engineering": ["data engineering", "etl", "data pipelines", "data pipeline"], "Statistics": ["statistics", "statistical"],
     "Communication": ["communication", "teamwork", "team player", "presentation"], "Problem Solving": ["problem solving", "problem-solving"]
   };
+  // One flat list of [skill, spelling] pairs, so matching is a single pass instead of a
+  // loop over every skill for every word.
   const ALIAS = [];
   Object.keys(SKILLS).forEach(function (name) {
     SKILLS[name].forEach(function (a) { ALIAS.push([name, a]); });
